@@ -1,50 +1,66 @@
 package com.example.myapplication
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
-import com.example.myapplication.ui.theme.MyApplicationTheme
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.lifecycle.viewmodel.compose.viewModel
 
 class MainActivity : ComponentActivity() {
+    private val TAG = "LIFECYCLE_DEBUG"
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        Log.d(TAG, "onCreate: La Activity se está creando")
+
         setContent {
-            MyApplicationTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
+
+            val viewModel: CounterViewModel = viewModel()
+            val count by viewModel.count.collectAsState()
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+
+                Text(
+                    text = "Contador: $count",
+                    style = MaterialTheme.typography.headlineMedium
+                )
+
+                Button(onClick = {
+                    viewModel.increment()
+                }) {
+                    Text("Incrementar")
                 }
             }
         }
     }
-}
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Bienvenido al curso 2026, $name",
-        color = Color.Blue,
-        style = MaterialTheme.typography.headlineMedium
-    )
-}
+    override fun onStart() {
+        super.onStart()
+        Log.d(TAG, "onStart: La Activity es visible")
+    }
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    MyApplicationTheme {
-        Greeting("Android")
+    override fun onResume() {
+        super.onResume()
+        Log.d(TAG, "onResume: La Activity tiene el foco")
+    }
+
+    override fun onPause() {
+        super.onPause()
+        Log.d(TAG, "onPause: La Activity pierde el foco")
+    }
+
+    override fun onStop() {
+        super.onStop()
+        Log.d(TAG, "onStop: La Activity ya no es visible")
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        Log.d(TAG, "onDestroy: La Activity va a ser destruida")
     }
 }
